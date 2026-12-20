@@ -1,0 +1,22 @@
+[
+  {"id": "weather-seoul", "lang": "en", "turns": ["What's the weather in Seoul for the next 3 days?"]},
+  {"id": "weather-seoul", "lang": "ko", "turns": ["다음 3일 서울 날씨 어때?"]},
+  {"id": "busan-wear", "lang": "en", "turns": ["I'm in Busan this weekend. What should I wear?"]},
+  {"id": "busan-wear", "lang": "ko", "turns": ["이번 주말에 부산 가는데 뭐 입고 가면 돼?"]},
+  {"id": "krw-usd", "lang": "en", "turns": ["How much is 500,000 won in US dollars?"]},
+  {"id": "krw-usd", "lang": "ko", "turns": ["50만원이면 달러로 얼마야?"]},
+  {"id": "seollal", "lang": "en", "turns": ["When is the Lunar New Year holiday in Korea in 2027?"]},
+  {"id": "seollal", "lang": "ko", "turns": ["2027년 설 연휴 언제야?"]},
+  {"id": "palaces", "lang": "en", "turns": ["Gyeongbokgung or Changdeokgung, which one is more worth visiting?"]},
+  {"id": "palaces", "lang": "ko", "turns": ["경복궁이랑 창덕궁 중에 어디가 더 볼만해?"]},
+  {"id": "tteokbokki", "lang": "en", "turns": ["What is tteokbokki and is it very spicy?"]},
+  {"id": "tteokbokki", "lang": "ko", "turns": ["떡볶이가 뭐야? 많이 매워?"]},
+  {"id": "jeju-plan", "lang": "en", "turns": ["I'm going to Jeju next week with 300 dollars. What's the weather, is there any public holiday, and how much is that in won?"]},
+  {"id": "jeju-plan", "lang": "ko", "turns": ["다음 주에 300달러 들고 제주도 가. 날씨랑 공휴일 있는지, 그리고 원화로 얼마인지 알려줘."]},
+  {"id": "bukchon", "lang": "en", "turns": ["Tell me about Bukchon Hanok Village."]},
+  {"id": "bukchon", "lang": "ko", "turns": ["북촌 한옥마을에 대해 알려줘."]},
+  {"id": "landing", "lang": "en", "turns": ["I'm landing in Seoul on Friday.", "What will the weather be like?", "And how much is 200 dollars in won?"]},
+  {"id": "landing", "lang": "ko", "turns": ["금요일에 서울 도착해.", "날씨는 어떨까?", "200달러면 원화로 얼마야?"]},
+  {"id": "namsan", "lang": "en", "turns": ["Tell me about N Seoul Tower.", "Is it still worth going if it rains this weekend?"]},
+  {"id": "namsan", "lang": "ko", "turns": ["남산타워에 대해 알려줘.", "이번 주말에 비 오면 그래도 갈 만해?"]}
+]

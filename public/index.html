@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gil — a Korea travel concierge, traced with Sentry</title>
+<meta name="description" content="Ask about weather, won exchange rates, Korean public holidays and places, in English or Korean. Every run is traced with Sentry AI Agent monitoring.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1b19; --muted: #6b655e; --line: #e4ddd3; --paper: #faf7f2; --card: #ffffff;
+    --accent: #b5462a; --accent-ink: #ffffff; --ok: #2f6b4f; --bad: #a23a2a;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 16px/1.55 "General Sans", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink); background: var(--paper);
+    min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
+  }
+  header, main, footer { width: min(760px, 100% - 32px); margin-inline: auto; }
+  header { padding: 28px 0 12px; display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 3px; }
+  .switch button { border: 0; background: none; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .switch button:focus-visible, .ask button:focus-visible, .chips button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .vnote { width: 100%; font-size: 14px; color: var(--muted); margin: 0; }
+  main { padding: 8px 0 16px; display: flex; flex-direction: column; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: border-color .15s ease; }
+  .chips button:hover { border-color: var(--ink); }
+  .msg { padding: 12px 14px; border-radius: var(--r); max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; }
+  .user { align-self: end; background: var(--ink); color: #fff; }
+  .bot { align-self: start; background: var(--card); border: 1px solid var(--line); }
+  .bot.err { border-color: var(--bad); }
+  .meta { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); white-space: normal; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .meta .t { font-variant-numeric: tabular-nums; }
+  .tool { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .tool.fail { color: var(--bad); }
+  .typing { color: var(--muted); font-size: 14px; }
+  footer { position: sticky; bottom: 0; padding: 12px 0 18px; background: linear-gradient(transparent, var(--paper) 30%); }
+  .ask { display: flex; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  textarea { flex: 1; resize: none; border: 0; font: inherit; padding: 6px 8px; background: none; color: var(--ink); max-height: 140px; }
+  textarea:focus { outline: none; }
+  .ask button { border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 500; padding: 0 18px; border-radius: 10px; cursor: pointer; }
+  .ask button:disabled { opacity: .5; cursor: default; }
+  .fine { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
+  .fine a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gil 길<small>Weather, won, holidays and places for your Korea trip. Ask in English or 한국어.</small></h1>
+  <div class="switch" role="group" aria-label="Agent version">
+    <button type="button" data-v="v2" aria-pressed="true">v2 fixed</button>
+    <button type="button" data-v="v1" aria-pressed="false">v1 as first shipped</button>
+  </div>
+  <p class="vnote" id="vnote"></p>
+</header>
+
+<main id="log" aria-live="polite">
+  <div class="chips" id="chips">
+    <button type="button">What's the weather in Seoul for the next 3 days?</button>
+    <button type="button">경복궁이랑 창덕궁 중에 어디가 더 볼만해?</button>
+    <button type="button">How much is 500,000 won in US dollars?</button>
+    <button type="button">2027년 설 연휴 언제야?</button>
+  </div>
+</main>
+
+<footer>
+  <form class="ask" id="ask">
+    <label for="q" style="position:absolute;left:-9999px">Your question</label>
+    <textarea id="q" rows="1" maxlength="1500" placeholder="Ask Gil…" required></textarea>
+    <button id="send">Ask</button>
+  </form>
+  <p class="fine">Every run is traced with Sentry AI Agent monitoring, including what you type, so leave out anything personal. Runs on a free open model (Gemma 4 on Cloudflare Workers AI) with a daily cap.</p>
+</footer>
+
+<script>
+const log = document.getElementById("log"), form = document.getElementById("ask"), q = document.getElementById("q"), send = document.getElementById("send");
+const notes = {
+  v2: "v2 repairs glued tool calls, trims tool results, and stops the model thinking while it writes up results.",
+  v1: "v1 is the version I first shipped. Ask it to compare two places and it often fails. That failure is what the traces caught.",
+};
+let version = "v2", history = [];
+let conversationId = crypto.randomUUID();
+
+function setVersion(v) {
+  version = v;
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  document.getElementById("vnote").textContent = notes[v];
+  history = []; conversationId = crypto.randomUUID();
+}
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => setVersion(b.dataset.v));
+setVersion("v2");
+
+document.getElementById("chips").onclick = e => { if (e.target.tagName === "BUTTON") { q.value = e.target.textContent; form.requestSubmit(); } };
+q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; });
+
+// Escape first, then allow only **bold**.
+const md = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\$\\(right|left)arrow\$/g, (_, d) => d === "right" ? "→" : "←");
+function bubble(cls, text, rich) {
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  if (rich) d.innerHTML = md(text); else d.textContent = text;
+  log.appendChild(d);
+  d.scrollIntoView({ block: "end", behavior: "smooth" }); return d;
+}
+function meta(parent, r) {
+  const m = document.createElement("div"); m.className = "meta";
+  const s = r.stats;
+  const add = (t, cls = "t") => { const x = document.createElement("span"); x.className = cls; x.textContent = t; m.appendChild(x); };
+  add(`${s.input.toLocaleString()} in / ${s.output.toLocaleString()} out tokens`);
+  add(`${s.steps} model calls`);
+  add(`${(r.ms / 1000).toFixed(1)} s`);
+  add(`$${(r.neurons * 0.011 / 1000).toFixed(5)}`);
+  for (const t of s.tools) add(`${t.name}(${JSON.stringify(t.args)})${t.ok ? "" : " failed"}`, "tool" + (t.ok ? "" : " fail"));
+  parent.appendChild(m);
+}
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const text = q.value.trim(); if (!text) return;
+  q.value = ""; q.style.height = "auto"; send.disabled = true;
+  bubble("user", text);
+  history.push({ role: "user", content: text });
+  const wait = bubble("bot typing", `Gil ${version} is working…`);
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: history.slice(-20), conversationId, version }) });
+    const r = await res.json().catch(() => ({}));
+    wait.remove();
+    if (!res.ok) {
+      history.pop();
+      bubble("bot err", r.error || `The agent crashed (HTTP ${res.status}). Sentry has the trace.`);
+    } else {
+      const d = bubble("bot", r.reply, true); meta(d, r);
+      history.push({ role: "assistant", content: r.reply });
+    }
+  } catch {
+    wait.remove(); history.pop(); bubble("bot err", "Network error. Try again.");
+  }
+  send.disabled = false; q.focus();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "gil-concierge",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "BUDGET", "id": "1df7df9e334d47de8c7e180ca4307f16" }],
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "vars": { "SENTRY_ENVIRONMENT": "production" },
+  "observability": { "enabled": false }
+}
